@@ -360,3 +360,30 @@ Developed by Jhon Casique using Kotlin and Jetpack Compose
 ---
 
 **Note**: This application is for educational and demonstration purposes. Ensure compliance with TMDB's terms of service when using their API.
+
+
+## Pictures
+<img width="591" height="1224" alt="imagen" src="https://github.com/user-attachments/assets/3c16531d-a8d0-4a9e-a1eb-2e0d88e70305" />
+
+<img width="585" height="1225" alt="imagen" src="https://github.com/user-attachments/assets/6fb147e3-572a-428d-aa70-903f289558f5" />
+
+<img width="588" height="1222" alt="imagen" src="https://github.com/user-attachments/assets/7eb3ebd9-eebb-4e3d-af94-6b1a89ef3f0a" />
+
+<img width="586" height="1222" alt="imagen" src="https://github.com/user-attachments/assets/88d65e2d-ef40-4280-9bb9-b22e4486b417" />
+
+<img width="584" height="1227" alt="imagen" src="https://github.com/user-attachments/assets/ab17ceb1-024b-48a1-8ed6-cef33db65171" />
+
+<img width="585" height="1219" alt="imagen" src="https://github.com/user-attachments/assets/5a30cd74-5ad3-4837-a2c5-432ae63ed2fb" />
+
+<img width="591" height="1227" alt="imagen" src="https://github.com/user-attachments/assets/137b4e3a-63ba-4909-9c06-fb346963e978" />
+
+<img width="585" height="1212" alt="imagen" src="https://github.com/user-attachments/assets/e1f53da0-6251-40ce-9999-df7bb213e293" />
+
+<img width="586" height="1219" alt="imagen" src="https://github.com/user-attachments/assets/2890f370-41b4-450b-9440-459516eefe55" />
+
+<img width="581" height="1217" alt="imagen" src="https://github.com/user-attachments/assets/fc94d48c-e5dc-48b2-80c8-2d8fa2b98853" />
+
+
+
+
+
