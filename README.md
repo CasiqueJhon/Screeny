@@ -348,7 +348,7 @@ Contributions are welcome! Please:
 
 ## 👨‍💻 Author
 
-Developed with ❤️ using Kotlin and Jetpack Compose
+Developed by Jhon Casique using Kotlin and Jetpack Compose
 
 ## 🙏 Acknowledgments
 
