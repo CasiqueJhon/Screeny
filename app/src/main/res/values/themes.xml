@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TMDBApp" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#1a1a2e</item>
+    </style>
+
+    <style name="Theme.TMDBApp.SplashScreen" parent="Theme.TMDBApp">
+        <item name="android:windowBackground">#1a1a2e</item>
+    </style>
+</resources>

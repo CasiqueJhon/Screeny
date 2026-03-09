@@ -1,0 +1,129 @@
+package com.tmdb.app.data.remote
+
+import com.tmdb.app.data.remote.dto.*
+import retrofit2.http.GET
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+interface TMDBApi {
+
+    @GET("movie/popular")
+    suspend fun getPopularMovies(
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): MovieListResponse
+
+    @GET("movie/top_rated")
+    suspend fun getTopRatedMovies(
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): MovieListResponse
+
+    @GET("movie/upcoming")
+    suspend fun getUpcomingMovies(
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): MovieListResponse
+
+    @GET("search/movie")
+    suspend fun searchMovies(
+        @Query("query") query: String,
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): MovieListResponse
+
+    @GET("movie/{movie_id}")
+    suspend fun getMovieDetail(
+        @Path("movie_id") movieId: Int,
+        @Query("language") language: String = "es-ES"
+    ): MovieDetailResponse
+
+    @GET("movie/{movie_id}/credits")
+    suspend fun getMovieCredits(
+        @Path("movie_id") movieId: Int,
+        @Query("language") language: String = "es-ES"
+    ): CreditsResponse
+
+    @GET("movie/{movie_id}/videos")
+    suspend fun getMovieVideos(
+        @Path("movie_id") movieId: Int,
+        @Query("language") language: String = "es-ES"
+    ): VideosResponse
+
+    @GET("movie/{movie_id}/similar")
+    suspend fun getSimilarMovies(
+        @Path("movie_id") movieId: Int,
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): MovieListResponse
+
+    @GET("account/{account_id}")
+    suspend fun getAccountDetails(
+        @Path("account_id") accountId: String = "me"
+    ): AccountResponse
+
+    @GET("tv/popular")
+    suspend fun getPopularTVShows(
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): TVShowListResponse
+
+    @GET("tv/top_rated")
+    suspend fun getTopRatedTVShows(
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): TVShowListResponse
+
+    @GET("tv/on_the_air")
+    suspend fun getOnTheAirTVShows(
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): TVShowListResponse
+
+    @GET("search/tv")
+    suspend fun searchTVShows(
+        @Query("query") query: String,
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): TVShowListResponse
+
+    @GET("tv/{tv_id}")
+    suspend fun getTVShowDetail(
+        @Path("tv_id") tvId: Int,
+        @Query("language") language: String = "es-ES"
+    ): TVShowDetailResponse
+
+    @GET("tv/{tv_id}/credits")
+    suspend fun getTVShowCredits(
+        @Path("tv_id") tvId: Int,
+        @Query("language") language: String = "es-ES"
+    ): CreditsResponse
+
+    @GET("tv/{tv_id}/videos")
+    suspend fun getTVShowVideos(
+        @Path("tv_id") tvId: Int,
+        @Query("language") language: String = "es-ES"
+    ): VideosResponse
+
+    @GET("genre/movie/list")
+    suspend fun getMovieGenres(
+        @Query("language") language: String = "es-ES"
+    ): GenresResponse
+
+    @GET("genre/tv/list")
+    suspend fun getTVGenres(
+        @Query("language") language: String = "es-ES"
+    ): GenresResponse
+
+    @GET("person/{person_id}")
+    suspend fun getPersonDetail(
+        @Path("person_id") personId: Int,
+        @Query("language") language: String = "es-ES"
+    ): PersonDetailResponse
+
+    @GET("person/{person_id}/combined_credits")
+    suspend fun getPersonCombinedCredits(
+        @Path("person_id") personId: Int,
+        @Query("language") language: String = "es-ES"
+    ): CombinedCreditsResponse
+}

@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Screeny</string>
+    
+    <string name="error_network">Error de conexión. Verifica tu internet.</string>
+    <string name="error_server">Error del servidor. Intenta más tarde.</string>
+    <string name="error_validation">Datos inválidos.</string>
+    <string name="error_auth">Error de autenticación.</string>
+    <string name="error_unknown">Error desconocido.</string>
+    <string name="error_empty">Error</string>
+    
+    <string name="success_operation">Operación exitosa</string>
+    
+    <string name="validation_email_invalid">Email inválido</string>
+    <string name="validation_password_too_short">La contraseña debe tener al menos %1$d caracteres</string>
+    <string name="validation_password_mismatch">Las contraseñas no coinciden</string>
+    <string name="validation_field_required">Este campo es requerido</string>
+    
+    <string name="empty_search">Escribe para buscar…</string>
+    <string name="empty_no_results">No se encontraron resultados</string>
+    <string name="empty_no_favorites">No tienes favoritos aún</string>
+    
+    <string name="empty">Vacío</string>
+    
+    <string name="default_web_client_id">177831821504-9aim80o0av2kn5ma0bu3k26sapjalid7.apps.googleusercontent.com</string>
+</resources>

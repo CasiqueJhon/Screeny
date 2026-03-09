@@ -1,0 +1,6 @@
+# TMDB API Credentials
+# Copia este archivo a local.properties y reemplaza con tus credenciales reales
+# Obtén tus credenciales en: https://www.themoviedb.org/settings/api
+
+TMDB_API_KEY=tu_api_key_aqui
+TMDB_TOKEN=tu_access_token_aqui
