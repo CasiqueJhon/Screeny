@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class TVCategory {
-    POPULAR, TOP_RATED, ON_THE_AIR
+    POPULAR, TOP_RATED, ON_THE_AIR, TRENDING
 }
 
 @Stable
@@ -96,6 +96,7 @@ class HomeTVViewModel @Inject constructor(
                     TVCategory.POPULAR -> repository.getPopularTVShows(page)
                     TVCategory.TOP_RATED -> repository.getTopRatedTVShows(page)
                     TVCategory.ON_THE_AIR -> repository.getOnTheAirTVShows(page)
+                    TVCategory.TRENDING -> repository.getTrendingTVShows("day", page)
                 }
                 _uiState.update { state ->
                     val updatedTVShows = if (page == 1) tvShows else state.tvShows + tvShows

@@ -126,4 +126,23 @@ interface TMDBApi {
         @Path("person_id") personId: Int,
         @Query("language") language: String = "es-ES"
     ): CombinedCreditsResponse
+
+    @GET("person/{person_id}/external_ids")
+    suspend fun getPersonExternalIds(
+        @Path("person_id") personId: Int
+    ): ExternalIdsResponse
+
+    @GET("trending/movie/{time_window}")
+    suspend fun getTrendingMovies(
+        @Path("time_window") timeWindow: String = "day",
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): MovieListResponse
+
+    @GET("trending/tv/{time_window}")
+    suspend fun getTrendingTVShows(
+        @Path("time_window") timeWindow: String = "day",
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): TVShowListResponse
 }

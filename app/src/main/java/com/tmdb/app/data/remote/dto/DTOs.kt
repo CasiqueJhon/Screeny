@@ -154,3 +154,12 @@ data class CombinedCreditDto(
     @SerializedName("first_air_date") val firstAirDate: String?,
     @SerializedName("media_type") val mediaType: String
 )
+
+data class ExternalIdsResponse(
+    val id: Int,
+    @SerializedName("facebook_id") val facebookId: String?,
+    @SerializedName("instagram_id") val instagramId: String?,
+    @SerializedName("twitter_id") val twitterId: String?,
+    @SerializedName("tiktok_id") val tiktokId: String?,
+    @SerializedName("youtube_id") val youtubeId: String?
+)

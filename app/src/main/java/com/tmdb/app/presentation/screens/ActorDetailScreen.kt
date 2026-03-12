@@ -20,11 +20,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import android.content.pm.PackageManager
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.tmdb.app.R
 import com.tmdb.app.presentation.components.MovieDetailSkeleton
 import com.tmdb.app.presentation.viewmodel.ActorDetailViewModel
 
@@ -147,6 +151,21 @@ fun ActorDetailScreen(
                             }
                         }
 
+                        if (actor.externalIds.isNotEmpty()) {
+                            item {
+                                Spacer(modifier = Modifier.height(24.dp))
+                                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                                    Text(
+                                        "Redes Sociales",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    SocialMediaRow(externalIds = actor.externalIds)
+                                }
+                            }
+                        }
+
                         if (uiState.credits.isNotEmpty()) {
                             item {
                                 Spacer(modifier = Modifier.height(24.dp))
@@ -179,6 +198,161 @@ fun ActorDetailScreen(
                         color = MaterialTheme.colorScheme.error
                     )
                 }
+            }
+        }
+    }
+}
+
+private fun openSocialMediaApp(
+    context: android.content.Context,
+    packageName: String?,
+    deepLink: String,
+    webUrl: String
+) {
+    try {
+        if (packageName != null) {
+            val pm = context.packageManager
+            try {
+                pm.getPackageInfo(packageName, PackageManager.GET_ACTIVITIES)
+                val intent = android.content.Intent(
+                    android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse(deepLink)
+                )
+                intent.setPackage(packageName)
+                context.startActivity(intent)
+                return
+            } catch (e: PackageManager.NameNotFoundException) {
+            }
+        }
+        
+        val intent = android.content.Intent(
+            android.content.Intent.ACTION_VIEW,
+            android.net.Uri.parse(webUrl)
+        )
+        context.startActivity(intent)
+    } catch (e: Exception) {
+        try {
+            val intent = android.content.Intent(
+                android.content.Intent.ACTION_VIEW,
+                android.net.Uri.parse(webUrl)
+            )
+            context.startActivity(intent)
+        } catch (ex: Exception) {
+        }
+    }
+}
+
+@Composable
+fun SocialMediaRow(externalIds: Map<String, String?>) {
+    val context = LocalContext.current
+    
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        externalIds["facebook"]?.let { facebookId ->
+            IconButton(
+                onClick = {
+                    openSocialMediaApp(
+                        context = context,
+                        packageName = "com.facebook.katana",
+                        deepLink = "fb://page/$facebookId",
+                        webUrl = "https://www.facebook.com/$facebookId"
+                    )
+                }
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.facebook),
+                    contentDescription = "Facebook",
+                    modifier = Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        
+        externalIds["instagram"]?.let { instagramId ->
+            IconButton(
+                onClick = {
+                    openSocialMediaApp(
+                        context = context,
+                        packageName = "com.instagram.android",
+                        deepLink = "instagram://user?username=$instagramId",
+                        webUrl = "https://www.instagram.com/$instagramId"
+                    )
+                }
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.instagram),
+                    contentDescription = "Instagram",
+                    modifier = Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        
+        externalIds["twitter"]?.let { twitterId ->
+            IconButton(
+                onClick = {
+                    openSocialMediaApp(
+                        context = context,
+                        packageName = "com.twitter.android",
+                        deepLink = "twitter://user?screen_name=$twitterId",
+                        webUrl = "https://twitter.com/$twitterId"
+                    )
+                }
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.twitter),
+                    contentDescription = "Twitter",
+                    modifier = Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        
+        externalIds["youtube"]?.let { youtubeId ->
+            IconButton(
+                onClick = {
+                    val pm = context.packageManager
+                    val youtubeWebUrl = if (youtubeId.startsWith("UC") || youtubeId.startsWith("HC")) {
+                        "https://www.youtube.com/channel/$youtubeId"
+                    } else {
+                        "https://www.youtube.com/@$youtubeId"
+                    }
+                    
+                    try {
+                        pm.getPackageInfo("com.google.android.youtube", PackageManager.GET_ACTIVITIES)
+                        val youtubeDeepLink = if (youtubeId.startsWith("UC") || youtubeId.startsWith("HC")) {
+                            "vnd.youtube://channel/$youtubeId"
+                        } else {
+                            "vnd.youtube://user/$youtubeId"
+                        }
+                        val intent = android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(youtubeDeepLink)
+                        )
+                        intent.setPackage("com.google.android.youtube")
+                        context.startActivity(intent)
+                    } catch (e: PackageManager.NameNotFoundException) {
+                        val intent = android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(youtubeWebUrl)
+                        )
+                        context.startActivity(intent)
+                    } catch (e: Exception) {
+                        val intent = android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(youtubeWebUrl)
+                        )
+                        context.startActivity(intent)
+                    }
+                }
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.youtube),
+                    contentDescription = "YouTube",
+                    modifier = Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
             }
         }
     }
