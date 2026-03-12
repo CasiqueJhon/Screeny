@@ -35,11 +35,12 @@ class ActorDetailViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
             try {
                 val detail = repository.getPersonDetail(actorId)
+                val externalIds = repository.getPersonExternalIds(actorId)
                 val credits = repository.getPersonCombinedCredits(actorId)
                     .sortByReleaseDate { it.releaseDate }
                 _uiState.update {
                     it.copy(
-                        actor = detail,
+                        actor = detail.copy(externalIds = externalIds),
                         credits = credits,
                         isLoading = false
                     )

@@ -41,6 +41,9 @@ fun HomeScreen(
     val tvUiState by tvViewModel.uiState.collectAsState()
     val gridState = rememberLazyGridState()
     val tvGridState = rememberLazyGridState()
+    
+    var showRecommendationsMovies by remember { mutableStateOf(true) }
+    var showRecommendationsTV by remember { mutableStateOf(true) }
 
     LaunchedEffect(selectedContentTab) {
         if (selectedContentTab == 0) {
@@ -56,9 +59,14 @@ fun HomeScreen(
                 0 -> MovieCategory.POPULAR
                 1 -> MovieCategory.TOP_RATED
                 2 -> MovieCategory.UPCOMING
+                3 -> MovieCategory.TRENDING
                 else -> MovieCategory.POPULAR
             }
+            if (selectedMovieCategory != 0) {
+                showRecommendationsMovies = false
+            }
             viewModel.loadMovies(category)
+            gridState.animateScrollToItem(0)
         }
     }
 
@@ -68,9 +76,14 @@ fun HomeScreen(
                 0 -> TVCategory.POPULAR
                 1 -> TVCategory.TOP_RATED
                 2 -> TVCategory.ON_THE_AIR
+                3 -> TVCategory.TRENDING
                 else -> TVCategory.POPULAR
             }
+            if (selectedTVCategory != 0) {
+                showRecommendationsTV = false
+            }
             tvViewModel.loadTVShows(category)
+            tvGridState.animateScrollToItem(0)
         }
     }
 
@@ -122,9 +135,9 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 val categories = if (selectedContentTab == 0) {
-                    listOf("Actuales", "Más Votadas", "Próximas")
+                    listOf("Actuales", "Más Votadas", "Próximas", "🔥 Tendencias")
                 } else {
-                    listOf("Actuales", "Más Votadas", "En Emisión")
+                    listOf("Actuales", "Más Votadas", "En Emisión", "🔥 Tendencias")
                 }
                 categories.forEachIndexed { index, category ->
                     Tab(
@@ -209,7 +222,7 @@ fun HomeScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    if (uiState.recommendedMovies.isNotEmpty() && !uiState.isLoadingRecommendations && uiState.selectedGenreId == null) {
+                                    if (uiState.recommendedMovies.isNotEmpty() && !uiState.isLoadingRecommendations && uiState.selectedGenreId == null && showRecommendationsMovies && selectedMovieCategory == 0) {
                                         item(span = { GridItemSpan(2) }) {
                                             Column(modifier = Modifier.padding(vertical = 8.dp)) {
                                                 Text(
@@ -285,7 +298,7 @@ fun HomeScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    if (tvUiState.recommendedTVShows.isNotEmpty() && !tvUiState.isLoadingRecommendations && tvUiState.selectedGenreId == null) {
+                                    if (tvUiState.recommendedTVShows.isNotEmpty() && !tvUiState.isLoadingRecommendations && tvUiState.selectedGenreId == null && showRecommendationsTV && selectedTVCategory == 0) {
                                         item(span = { GridItemSpan(2) }) {
                                             Column(modifier = Modifier.padding(vertical = 8.dp)) {
                                                 Text(

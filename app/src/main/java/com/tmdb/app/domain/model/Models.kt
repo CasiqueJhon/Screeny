@@ -90,7 +90,8 @@ data class ActorDetail(
     val profilePath: String?,
     val birthday: String?,
     val placeOfBirth: String?,
-    val popularity: Double
+    val popularity: Double,
+    val externalIds: Map<String, String?> = emptyMap()
 )
 
 data class ActorCredit(

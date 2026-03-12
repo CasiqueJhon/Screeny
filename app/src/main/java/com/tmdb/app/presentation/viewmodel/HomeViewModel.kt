@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class MovieCategory {
-    POPULAR, TOP_RATED, UPCOMING
+    POPULAR, TOP_RATED, UPCOMING, TRENDING
 }
 
 @Stable
@@ -96,6 +96,7 @@ class HomeViewModel @Inject constructor(
                     MovieCategory.POPULAR -> repository.getPopularMovies(page)
                     MovieCategory.TOP_RATED -> repository.getTopRatedMovies(page)
                     MovieCategory.UPCOMING -> repository.getUpcomingMovies(page)
+                    MovieCategory.TRENDING -> repository.getTrendingMovies("day", page)
                 }
                 _uiState.update { state ->
                     val updatedMovies = if (page == 1) movies else state.movies + movies

@@ -75,6 +75,11 @@ class MovieRepository @Inject constructor(
             .sortByPopularity { it.popularity }
             .map { it.toMovie() }
 
+    suspend fun getTrendingMovies(timeWindow: String = "day", page: Int = 1): List<Movie> =
+        api.getTrendingMovies(timeWindow, page).results
+            .sortByPopularity { it.popularity }
+            .map { it.toMovie() }
+
     suspend fun searchMovies(query: String, page: Int = 1): List<Movie> =
         api.searchMovies(query, page).results
             .sortByRating { it.voteAverage }
@@ -134,6 +139,11 @@ class MovieRepository @Inject constructor(
             .sortByPopularity { it.popularity }
             .map { it.toTVShow() }
 
+    suspend fun getTrendingTVShows(timeWindow: String = "day", page: Int = 1): List<TVShow> =
+        api.getTrendingTVShows(timeWindow, page).results
+            .sortByPopularity { it.popularity }
+            .map { it.toTVShow() }
+
     suspend fun searchTVShows(query: String, page: Int = 1): List<TVShow> =
         api.searchTVShows(query, page).results
             .sortByRating { it.voteAverage }
@@ -178,6 +188,21 @@ class MovieRepository @Inject constructor(
 
     suspend fun getPersonDetail(personId: Int): ActorDetail =
         api.getPersonDetail(personId).toActorDetail()
+
+    suspend fun getPersonExternalIds(personId: Int): Map<String, String?> {
+        return try {
+            val externalIds = api.getPersonExternalIds(personId)
+            mapOf(
+                "facebook" to externalIds.facebookId,
+                "instagram" to externalIds.instagramId,
+                "twitter" to externalIds.twitterId,
+                "tiktok" to externalIds.tiktokId,
+                "youtube" to externalIds.youtubeId
+            ).filterValues { it != null }
+        } catch (e: Exception) {
+            emptyMap()
+        }
+    }
 
     suspend fun getPersonCombinedCredits(personId: Int): List<ActorCredit> =
         api.getPersonCombinedCredits(personId).cast.map { it.toActorCredit() }
