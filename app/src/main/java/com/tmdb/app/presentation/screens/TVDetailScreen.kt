@@ -16,15 +16,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.tmdb.app.R
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.tmdb.app.domain.model.CastMember
 import com.tmdb.app.domain.model.Video
 import com.tmdb.app.presentation.components.GuestFavoritesDialog
 import com.tmdb.app.presentation.components.MovieDetailSkeleton
+import com.tmdb.app.presentation.components.RatingBar
+import com.tmdb.app.presentation.components.ReviewCard
+import com.tmdb.app.presentation.components.WatchProvidersRow
 import com.tmdb.app.presentation.viewmodel.TVDetailViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,7 +52,7 @@ fun TVDetailScreen(
                 title = { Text(uiState.tvShow?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Volver")
+                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
@@ -55,8 +61,8 @@ fun TVDetailScreen(
                     ) {
                         Icon(
                             if (uiState.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                            contentDescription = if (uiState.isGuest) "Inicia sesión para guardar favoritos" else "Favorito",
-                            tint = if (uiState.isFavorite) Color.Red else MaterialTheme.colorScheme.onSurface
+                            contentDescription = if (uiState.isGuest) stringResource(R.string.login_to_save_favorites) else stringResource(R.string.favorite),
+                            tint = if (uiState.isFavorite) colorResource(R.color.favorite_red) else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -77,11 +83,11 @@ fun TVDetailScreen(
                         AsyncImage(
                             model = "https://image.tmdb.org/t/p/w780${tvShow.backdropPath ?: tvShow.posterPath}",
                             contentDescription = tvShow.name,
-                            modifier = Modifier.fillMaxWidth().height(220.dp),
+                            modifier = Modifier.fillMaxWidth().height(dimensionResource(R.dimen.backdrop_height)),
                             contentScale = ContentScale.Crop
                         )
 
-                        Column(modifier = Modifier.padding(16.dp)) {
+                        Column(modifier = Modifier.padding(dimensionResource(R.dimen.spacing_large))) {
 
                             Text(tvShow.name, style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold)
@@ -91,48 +97,63 @@ fun TVDetailScreen(
                                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
                             }
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                InfoChip("⭐ ${"%.1f".format(tvShow.voteAverage)}/10")
-                                InfoChip("🗳️ ${tvShow.voteCount} votos")
-                                tvShow.numberOfSeasons?.let { InfoChip("📺 ${it} temporadas") }
-                                tvShow.numberOfEpisodes?.let { InfoChip("🎬 ${it} episodios") }
+                            if (!uiState.isGuest) {
+                                RatingBar(
+                                    currentRating = uiState.userRating,
+                                    onRatingSelected = { rating ->
+                                        viewModel.rateTVShow(tvId, rating)
+                                    },
+                                    onRatingDeleted = {
+                                        viewModel.deleteRating(tvId)
+                                    },
+                                    enabled = !uiState.isLoading,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
                             }
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_large))) {
+                                InfoChip("⭐ ${"%.1f".format(tvShow.voteAverage)}/10")
+                                InfoChip("🗳️ ${tvShow.voteCount} ${stringResource(R.string.votes)}")
+                                tvShow.numberOfSeasons?.let { InfoChip("📺 ${it} ${stringResource(R.string.seasons)}") }
+                                tvShow.numberOfEpisodes?.let { InfoChip("🎬 ${it} ${stringResource(R.string.episodes)}") }
+                            }
+
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
 
                             if (tvShow.genres.isNotEmpty()) {
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))) {
                                     items(tvShow.genres) { genre ->
                                         AssistChip(onClick = {}, label = { Text(genre) })
                                     }
                                 }
-                                Spacer(modifier = Modifier.height(12.dp))
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
                             }
 
                             Card(modifier = Modifier.fillMaxWidth()) {
-                                Column(modifier = Modifier.padding(12.dp)) {
+                                Column(modifier = Modifier.padding(dimensionResource(R.dimen.card_padding_medium))) {
                                     tvShow.firstAirDate?.let {
-                                        DetailRow("📅 Estreno", it)
+                                        DetailRow("📅 ${stringResource(R.string.release_date)}", it)
                                     }
-                                    DetailRow("📊 Estado", tvShow.status)
+                                    DetailRow("📊 ${stringResource(R.string.status)}", tvShow.status)
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_large)))
 
-                            Text("Sinopsis", style = MaterialTheme.typography.titleMedium,
+                            Text(stringResource(R.string.synopsis), style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold)
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
                             Text(tvShow.overview, style = MaterialTheme.typography.bodyMedium)
 
                             if (uiState.cast.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(20.dp))
-                                Text("🎭 Reparto", style = MaterialTheme.typography.titleMedium,
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.section_spacing)))
+                                Text("🎭 ${stringResource(R.string.cast)}", style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold)
-                                Spacer(modifier = Modifier.height(8.dp))
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium))) {
                                     items(uiState.cast) { member ->
                                         CastCard(
                                             member = member,
@@ -143,10 +164,10 @@ fun TVDetailScreen(
                             }
 
                             if (uiState.videos.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(20.dp))
-                                Text("🎬 Trailers", style = MaterialTheme.typography.titleMedium,
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.section_spacing)))
+                                Text("🎬 ${stringResource(R.string.trailers)}", style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold)
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
                                 uiState.videos.forEachIndexed { index, video ->
                                     key("youtube_player_${video.key}_$index") {
                                         YoutubePlayer(
@@ -154,11 +175,34 @@ fun TVDetailScreen(
                                             title = video.name
                                         )
                                     }
-                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(24.dp))
+                            if (uiState.reviews.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.section_spacing)))
+                                Text("📝 ${stringResource(R.string.reviews)}", style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold)
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
+                                uiState.reviews.forEach { review ->
+                                    ReviewCard(
+                                        review = review,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.section_spacing)))
+                            Text("📺 ${stringResource(R.string.where_to_watch)}", style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold)
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
+                            WatchProvidersRow(
+                                watchProviders = uiState.watchProviders,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.bottom_padding)))
                         }
                     }
                 }

@@ -4,7 +4,10 @@ import com.google.gson.Gson
 import com.tmdb.app.data.local.AppDatabase
 import com.tmdb.app.data.local.FavoriteEntity
 import com.tmdb.app.data.local.MovieCacheEntity
+import com.tmdb.app.data.local.RatingEntity
 import com.tmdb.app.data.remote.TMDBApi
+import com.tmdb.app.data.remote.dto.RatingRequest
+import com.tmdb.app.data.repository.GuestSessionRepository
 import com.tmdb.app.domain.model.*
 import com.tmdb.app.util.Constants
 import com.tmdb.app.util.NetworkMonitor
@@ -22,10 +25,12 @@ class MovieRepository @Inject constructor(
     private val db: AppDatabase,
     private val networkMonitor: NetworkMonitor,
     private val gson: Gson,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val guestSessionRepository: GuestSessionRepository
 ) {
     private val dao = db.favoriteDao()
     private val cacheDao = db.movieCacheDao()
+    private val ratingDao = db.ratingDao()
 
     suspend fun getPopularMovies(page: Int = 1, genreId: Int? = null): List<Movie> {
         val cacheKey = "popular_movies_${page}_${genreId ?: "all"}"
@@ -206,6 +211,168 @@ class MovieRepository @Inject constructor(
 
     suspend fun getPersonCombinedCredits(personId: Int): List<ActorCredit> =
         api.getPersonCombinedCredits(personId).cast.map { it.toActorCredit() }
+
+    fun getUserRating(movieId: Int, userId: Long?): Flow<Double?> {
+        val currentUserId = userId ?: authRepository.getCurrentUserId() ?: return kotlinx.coroutines.flow.flowOf(null)
+        return ratingDao.getRating(currentUserId, movieId, "movie").map { it?.rating }
+    }
+
+    fun getUserTVShowRating(tvId: Int, userId: Long?): Flow<Double?> {
+        val currentUserId = userId ?: authRepository.getCurrentUserId() ?: return kotlinx.coroutines.flow.flowOf(null)
+        return ratingDao.getRating(currentUserId, tvId, "tv").map { it?.rating }
+    }
+
+    suspend fun rateMovie(movieId: Int, rating: Double, userId: Long?) {
+        val currentUserId = userId ?: authRepository.getCurrentUserId() ?: return
+        
+        val ratingEntity = RatingEntity(
+            userId = currentUserId,
+            mediaId = movieId,
+            mediaType = "movie",
+            rating = rating
+        )
+        ratingDao.insertRating(ratingEntity)
+
+        val guestSessionId = guestSessionRepository.getOrCreateGuestSession()
+        if (guestSessionId != null) {
+            try {
+                api.rateMovie(movieId, guestSessionId, null, RatingRequest(rating))
+            } catch (e: Exception) {
+            }
+        }
+    }
+
+    suspend fun deleteMovieRating(movieId: Int, userId: Long?) {
+        val currentUserId = userId ?: authRepository.getCurrentUserId() ?: return
+        ratingDao.deleteRating(currentUserId, movieId, "movie")
+
+        val guestSessionId = guestSessionRepository.getOrCreateGuestSession()
+        if (guestSessionId != null) {
+            try {
+                api.deleteMovieRating(movieId, guestSessionId, null)
+            } catch (e: Exception) {
+            }
+        }
+    }
+
+    suspend fun rateTVShow(tvId: Int, rating: Double, userId: Long?) {
+        val currentUserId = userId ?: authRepository.getCurrentUserId() ?: return
+        
+        val ratingEntity = RatingEntity(
+            userId = currentUserId,
+            mediaId = tvId,
+            mediaType = "tv",
+            rating = rating
+        )
+        ratingDao.insertRating(ratingEntity)
+
+        val guestSessionId = guestSessionRepository.getOrCreateGuestSession()
+        if (guestSessionId != null) {
+            try {
+                api.rateTVShow(tvId, guestSessionId, null, RatingRequest(rating))
+            } catch (e: Exception) {
+            }
+        }
+    }
+
+    suspend fun deleteTVShowRating(tvId: Int, userId: Long?) {
+        val currentUserId = userId ?: authRepository.getCurrentUserId() ?: return
+        ratingDao.deleteRating(currentUserId, tvId, "tv")
+
+        val guestSessionId = guestSessionRepository.getOrCreateGuestSession()
+        if (guestSessionId != null) {
+            try {
+                api.deleteTVShowRating(tvId, guestSessionId, null)
+            } catch (e: Exception) {
+            }
+        }
+    }
+
+    suspend fun syncRatingsFromTMDB(userId: Long?) {
+        val currentUserId = userId ?: authRepository.getCurrentUserId() ?: return
+        val guestSessionId = guestSessionRepository.getOrCreateGuestSession() ?: return
+
+        try {
+            var page = 1
+            do {
+                val ratedMovies = api.getRatedMovies(guestSessionId, page)
+                ratedMovies.results.forEach { ratedMovie ->
+                    val ratingEntity = RatingEntity(
+                        userId = currentUserId,
+                        mediaId = ratedMovie.id,
+                        mediaType = "movie",
+                        rating = ratedMovie.rating
+                    )
+                    ratingDao.insertRating(ratingEntity)
+                }
+                page++
+            } while (page <= ratedMovies.totalPages)
+
+            page = 1
+            do {
+                val ratedTVShows = api.getRatedTVShows(guestSessionId, page)
+                ratedTVShows.results.forEach { ratedTVShow ->
+                    val ratingEntity = RatingEntity(
+                        userId = currentUserId,
+                        mediaId = ratedTVShow.id,
+                        mediaType = "tv",
+                        rating = ratedTVShow.rating
+                    )
+                    ratingDao.insertRating(ratingEntity)
+                }
+                page++
+            } while (page <= ratedTVShows.totalPages)
+        } catch (e: Exception) {
+        }
+    }
+
+    suspend fun getMovieReviews(movieId: Int, page: Int = 1): List<Review> {
+        return try {
+            api.getMovieReviews(movieId, page).results.map { it.toReview() }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    suspend fun getTVShowReviews(tvId: Int, page: Int = 1): List<Review> {
+        return try {
+            api.getTVShowReviews(tvId, page).results.map { it.toReview() }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    suspend fun getMovieWatchProviders(movieId: Int, countryCode: String = "ES"): WatchProviders? {
+        return try {
+            val response = api.getMovieWatchProviders(movieId)
+            val countryData = response.results[countryCode] ?: response.results["US"] ?: return null
+            
+            WatchProviders(
+                streaming = countryData.flatrate?.map { it.toWatchProvider() } ?: emptyList(),
+                rent = countryData.rent?.map { it.toWatchProvider() } ?: emptyList(),
+                buy = countryData.buy?.map { it.toWatchProvider() } ?: emptyList(),
+                link = countryData.link
+            )
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    suspend fun getTVShowWatchProviders(tvId: Int, countryCode: String = "ES"): WatchProviders? {
+        return try {
+            val response = api.getTVShowWatchProviders(tvId)
+            val countryData = response.results[countryCode] ?: response.results["US"] ?: return null
+            
+            WatchProviders(
+                streaming = countryData.flatrate?.map { it.toWatchProvider() } ?: emptyList(),
+                rent = countryData.rent?.map { it.toWatchProvider() } ?: emptyList(),
+                buy = countryData.buy?.map { it.toWatchProvider() } ?: emptyList(),
+                link = countryData.link
+            )
+        } catch (e: Exception) {
+            null
+        }
+    }
     
     suspend fun getRecommendedMovies(favoriteGenreIds: List<Int>): List<Movie> {
         if (favoriteGenreIds.isEmpty()) return emptyList()
@@ -350,4 +517,24 @@ private fun com.tmdb.app.data.remote.dto.CombinedCreditDto.toActorCredit() = Act
     backdropPath = backdropPath,
     releaseDate = releaseDate ?: firstAirDate,
     mediaType = mediaType
+)
+
+private fun com.tmdb.app.data.remote.dto.ReviewDto.toReview() = Review(
+    id = id,
+    author = author,
+    authorName = authorDetails.name,
+    authorUsername = authorDetails.username,
+    authorAvatarPath = authorDetails.avatarPath,
+    authorRating = authorDetails.rating,
+    content = content,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+    url = url
+)
+
+private fun com.tmdb.app.data.remote.dto.WatchProviderDto.toWatchProvider() = WatchProvider(
+    id = providerId,
+    name = providerName,
+    logoPath = logoPath,
+    displayPriority = displayPriority
 )

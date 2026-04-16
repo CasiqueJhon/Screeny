@@ -103,3 +103,30 @@ data class ActorCredit(
     val releaseDate: String?,
     val mediaType: String
 )
+
+data class Review(
+    val id: String,
+    val author: String,
+    val authorName: String,
+    val authorUsername: String,
+    val authorAvatarPath: String?,
+    val authorRating: Double?,
+    val content: String,
+    val createdAt: String,
+    val updatedAt: String,
+    val url: String
+)
+
+data class WatchProvider(
+    val id: Int,
+    val name: String,
+    val logoPath: String?,
+    val displayPriority: Int
+)
+
+data class WatchProviders(
+    val streaming: List<WatchProvider>,
+    val rent: List<WatchProvider>,
+    val buy: List<WatchProvider>,
+    val link: String?
+)
