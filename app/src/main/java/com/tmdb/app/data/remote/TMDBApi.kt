@@ -1,9 +1,7 @@
 package com.tmdb.app.data.remote
 
 import com.tmdb.app.data.remote.dto.*
-import retrofit2.http.GET
-import retrofit2.http.Path
-import retrofit2.http.Query
+import retrofit2.http.*
 
 interface TMDBApi {
 
@@ -145,4 +143,75 @@ interface TMDBApi {
         @Query("page") page: Int = 1,
         @Query("language") language: String = "es-ES"
     ): TVShowListResponse
+
+    @POST("authentication/guest_session/new")
+    suspend fun createGuestSession(): GuestSessionResponse
+
+    @POST("movie/{movie_id}/rating")
+    suspend fun rateMovie(
+        @Path("movie_id") movieId: Int,
+        @Query("guest_session_id") guestSessionId: String? = null,
+        @Query("session_id") sessionId: String? = null,
+        @Body rating: RatingRequest
+    ): retrofit2.Response<Unit>
+
+    @DELETE("movie/{movie_id}/rating")
+    suspend fun deleteMovieRating(
+        @Path("movie_id") movieId: Int,
+        @Query("guest_session_id") guestSessionId: String? = null,
+        @Query("session_id") sessionId: String? = null
+    ): retrofit2.Response<Unit>
+
+    @POST("tv/{tv_id}/rating")
+    suspend fun rateTVShow(
+        @Path("tv_id") tvId: Int,
+        @Query("guest_session_id") guestSessionId: String? = null,
+        @Query("session_id") sessionId: String? = null,
+        @Body rating: RatingRequest
+    ): retrofit2.Response<Unit>
+
+    @DELETE("tv/{tv_id}/rating")
+    suspend fun deleteTVShowRating(
+        @Path("tv_id") tvId: Int,
+        @Query("guest_session_id") guestSessionId: String? = null,
+        @Query("session_id") sessionId: String? = null
+    ): retrofit2.Response<Unit>
+
+    @GET("guest_session/{guest_session_id}/rated/movies")
+    suspend fun getRatedMovies(
+        @Path("guest_session_id") guestSessionId: String,
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): RatedMoviesResponse
+
+    @GET("guest_session/{guest_session_id}/rated/tv")
+    suspend fun getRatedTVShows(
+        @Path("guest_session_id") guestSessionId: String,
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): RatedTVShowsResponse
+
+    @GET("movie/{movie_id}/reviews")
+    suspend fun getMovieReviews(
+        @Path("movie_id") movieId: Int,
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): ReviewsResponse
+
+    @GET("tv/{tv_id}/reviews")
+    suspend fun getTVShowReviews(
+        @Path("tv_id") tvId: Int,
+        @Query("page") page: Int = 1,
+        @Query("language") language: String = "es-ES"
+    ): ReviewsResponse
+
+    @GET("movie/{movie_id}/watch/providers")
+    suspend fun getMovieWatchProviders(
+        @Path("movie_id") movieId: Int
+    ): WatchProvidersResponse
+
+    @GET("tv/{tv_id}/watch/providers")
+    suspend fun getTVShowWatchProviders(
+        @Path("tv_id") tvId: Int
+    ): WatchProvidersResponse
 }

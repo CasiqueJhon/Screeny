@@ -20,9 +20,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.tmdb.app.R
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
@@ -31,6 +35,9 @@ import com.tmdb.app.domain.model.Movie
 import com.tmdb.app.domain.model.Video
 import com.tmdb.app.presentation.components.GuestFavoritesDialog
 import com.tmdb.app.presentation.components.MovieDetailSkeleton
+import com.tmdb.app.presentation.components.RatingBar
+import com.tmdb.app.presentation.components.ReviewCard
+import com.tmdb.app.presentation.components.WatchProvidersRow
 import com.tmdb.app.presentation.screens.MovieCard
 import com.tmdb.app.presentation.viewmodel.MovieDetailViewModel
 
@@ -54,7 +61,7 @@ fun MovieDetailScreen(
                 title = { Text(uiState.movie?.title ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Volver")
+                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
@@ -63,8 +70,8 @@ fun MovieDetailScreen(
                     ) {
                         Icon(
                             if (uiState.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                            contentDescription = if (uiState.isGuest) "Inicia sesión para guardar favoritos" else "Favorito",
-                            tint = if (uiState.isFavorite) Color.Red else MaterialTheme.colorScheme.onSurface
+                            contentDescription = if (uiState.isGuest) stringResource(R.string.login_to_save_favorites) else stringResource(R.string.favorite),
+                            tint = if (uiState.isFavorite) colorResource(R.color.favorite_red) else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -85,11 +92,11 @@ fun MovieDetailScreen(
                         AsyncImage(
                             model = "https://image.tmdb.org/t/p/w780${movie.backdropPath ?: movie.posterPath}",
                             contentDescription = movie.title,
-                            modifier = Modifier.fillMaxWidth().height(220.dp),
+                            modifier = Modifier.fillMaxWidth().height(dimensionResource(R.dimen.backdrop_height)),
                             contentScale = ContentScale.Crop
                         )
 
-                        Column(modifier = Modifier.padding(16.dp)) {
+                        Column(modifier = Modifier.padding(dimensionResource(R.dimen.spacing_large))) {
 
                             Text(movie.title, style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold)
@@ -99,47 +106,62 @@ fun MovieDetailScreen(
                                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
                             }
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                InfoChip("⭐ ${"%.1f".format(movie.voteAverage)}/10")
-                                InfoChip("🗳️ ${movie.voteCount} votos")
-                                movie.runtime?.let { InfoChip("⏱️ ${it}min") }
+                            if (!uiState.isGuest) {
+                                RatingBar(
+                                    currentRating = uiState.userRating,
+                                    onRatingSelected = { rating ->
+                                        viewModel.rateMovie(movieId, rating)
+                                    },
+                                    onRatingDeleted = {
+                                        viewModel.deleteRating(movieId)
+                                    },
+                                    enabled = !uiState.isLoading,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
                             }
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_large))) {
+                                InfoChip("⭐ ${"%.1f".format(movie.voteAverage)}/10")
+                                InfoChip("🗳️ ${movie.voteCount} ${stringResource(R.string.votes)}")
+                                movie.runtime?.let { InfoChip("⏱️ ${it}${stringResource(R.string.minutes)}") }
+                            }
+
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
 
                             if (movie.genres.isNotEmpty()) {
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))) {
                                     items(movie.genres) { genre ->
                                         AssistChip(onClick = {}, label = { Text(genre) })
                                     }
                                 }
-                                Spacer(modifier = Modifier.height(12.dp))
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
                             }
 
                             Card(modifier = Modifier.fillMaxWidth()) {
-                                Column(modifier = Modifier.padding(12.dp)) {
+                                Column(modifier = Modifier.padding(dimensionResource(R.dimen.card_padding_medium))) {
                                     movie.releaseDate?.let {
-                                        DetailRow("📅 Estreno", it)
+                                        DetailRow("📅 ${stringResource(R.string.release_date)}", it)
                                     }
-                                    DetailRow("📊 Estado", movie.status)
+                                    DetailRow("📊 ${stringResource(R.string.status)}", movie.status)
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_large)))
 
-                            Text("Sinopsis", style = MaterialTheme.typography.titleMedium,
+                            Text(stringResource(R.string.synopsis), style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold)
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
                             Text(movie.overview, style = MaterialTheme.typography.bodyMedium)
 
                             if (uiState.cast.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(20.dp))
-                                Text("🎭 Reparto", style = MaterialTheme.typography.titleMedium,
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.section_spacing)))
+                                Text("🎭 ${stringResource(R.string.cast)}", style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold)
-                                Spacer(modifier = Modifier.height(8.dp))
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium))) {
                                     items(uiState.cast) { member ->
                                         CastCard(
                                             member = member,
@@ -150,10 +172,10 @@ fun MovieDetailScreen(
                             }
 
                             if (uiState.videos.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(20.dp))
-                                Text("🎬 Trailers", style = MaterialTheme.typography.titleMedium,
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.section_spacing)))
+                                Text("🎬 ${stringResource(R.string.trailers)}", style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold)
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
                                 uiState.videos.forEachIndexed { index, video ->
                                     key("youtube_player_${video.key}_$index") {
                                         YoutubePlayer(
@@ -161,30 +183,53 @@ fun MovieDetailScreen(
                                             title = video.name
                                         )
                                     }
-                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
                                 }
                             }
 
                             if (uiState.similarMovies.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(20.dp))
-                                Text("🎭 Similares", style = MaterialTheme.typography.titleMedium,
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.section_spacing)))
+                                Text("🎭 ${stringResource(R.string.similar)}", style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold)
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
                                 LazyRow(
-                                    contentPadding = PaddingValues(horizontal = 8.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.spacing_small)),
+                                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
                                 ) {
                                     items(uiState.similarMovies) { movie ->
                                         MovieCard(
                                             movie = movie,
                                             onClick = { onMovieClick(movie.id) },
-                                            modifier = Modifier.width(140.dp)
+                                            modifier = Modifier.width(dimensionResource(R.dimen.movie_card_width))
                                         )
                                     }
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(24.dp))
+                            if (uiState.reviews.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.section_spacing)))
+                                Text("📝 ${stringResource(R.string.reviews)}", style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold)
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
+                                uiState.reviews.forEach { review ->
+                                    ReviewCard(
+                                        review = review,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.section_spacing)))
+                            Text("📺 ${stringResource(R.string.where_to_watch)}", style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold)
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
+                            WatchProvidersRow(
+                                watchProviders = uiState.watchProviders,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.bottom_padding)))
                         }
                     }
                 }
@@ -208,7 +253,10 @@ fun InfoChip(text: String) {
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.secondaryContainer
     ) {
-        Text(text, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+        Text(text, modifier = Modifier.padding(
+            horizontal = dimensionResource(R.dimen.spacing_small),
+            vertical = dimensionResource(R.dimen.spacing_tiny)
+        ),
             style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -230,7 +278,7 @@ fun CastCard(
 ) {
     Column(
         modifier = Modifier
-            .width(90.dp)
+            .width(dimensionResource(R.dimen.cast_image_size) + dimensionResource(R.dimen.spacing_xlarge))
             .clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -238,13 +286,13 @@ fun CastCard(
             AsyncImage(
                 model = "https://image.tmdb.org/t/p/w185${member.profilePath}",
                 contentDescription = member.name,
-                modifier = Modifier.size(70.dp).clip(CircleShape),
+                modifier = Modifier.size(dimensionResource(R.dimen.cast_image_size)).clip(CircleShape),
                 contentScale = ContentScale.Crop
             )
         } else {
             Box(
                 modifier = Modifier
-                    .size(70.dp)
+                    .size(dimensionResource(R.dimen.cast_image_size))
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center
@@ -252,12 +300,12 @@ fun CastCard(
                 Icon(
                     Icons.Filled.Person,
                     contentDescription = null,
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size_medium)),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_tiny)))
         Text(member.name, style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold, maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -273,21 +321,21 @@ fun CastCard(
 fun YoutubePlayer(videoKey: String, title: String) {
     val context = LocalContext.current
     
-    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+    Column(modifier = Modifier.padding(vertical = dimensionResource(R.dimen.spacing_small))) {
         Text(
             title,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Medium
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
         
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(220.dp)
+                .height(dimensionResource(R.dimen.video_player_height))
                 .clip(MaterialTheme.shapes.medium)
-                .background(Color.Black)
+                .background(colorResource(R.color.video_background))
                 .clickable {
                     val intent = android.content.Intent(
                         android.content.Intent.ACTION_VIEW,
@@ -308,9 +356,9 @@ fun YoutubePlayer(videoKey: String, title: String) {
             ) {
                 Icon(
                     Icons.Filled.PlayCircle,
-                    contentDescription = "Reproducir",
-                    modifier = Modifier.size(64.dp),
-                    tint = Color.White
+                    contentDescription = stringResource(R.string.back),
+                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size_xlarge)),
+                    tint = colorResource(R.color.white)
                 )
             }
         }

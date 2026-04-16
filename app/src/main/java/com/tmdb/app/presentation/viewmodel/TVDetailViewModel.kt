@@ -18,8 +18,12 @@ data class TVDetailUiState(
     val tvShow: TVShowDetail? = null,
     val cast: List<CastMember> = emptyList(),
     val videos: List<Video> = emptyList(),
+    val reviews: List<Review> = emptyList(),
+    val watchProviders: WatchProviders? = null,
     val isFavorite: Boolean = false,
+    val userRating: Double? = null,
     val isLoading: Boolean = false,
+    val isLoadingReviews: Boolean = false,
     val error: ErrorType? = null,
     val isGuest: Boolean = true,
     val showGuestDialog: Boolean = false
@@ -57,6 +61,54 @@ class TVDetailViewModel @Inject constructor(
             repository.isTVShowFavorite(tvId, userId).collect { isFav ->
                 _uiState.update { it.copy(isFavorite = isFav) }
             }
+        }
+        viewModelScope.launch {
+            val userId = authRepository.getCurrentUserId()
+            repository.getUserTVShowRating(tvId, userId).collect { rating ->
+                _uiState.update { it.copy(userRating = rating) }
+            }
+        }
+        loadReviews(tvId)
+        loadWatchProviders(tvId)
+    }
+
+    fun loadReviews(tvId: Int) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingReviews = true) }
+            try {
+                val reviews = repository.getTVShowReviews(tvId)
+                _uiState.update { it.copy(reviews = reviews.take(3), isLoadingReviews = false) }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoadingReviews = false) }
+            }
+        }
+    }
+
+    fun loadWatchProviders(tvId: Int) {
+        viewModelScope.launch {
+            try {
+                val providers = repository.getTVShowWatchProviders(tvId)
+                _uiState.update { it.copy(watchProviders = providers) }
+            } catch (e: Exception) {
+            }
+        }
+    }
+
+    fun rateTVShow(tvId: Int, rating: Double) {
+        if (authRepository.isGuest()) {
+            _uiState.update { it.copy(showGuestDialog = true) }
+            return
+        }
+        viewModelScope.launch {
+            val userId = authRepository.getCurrentUserId()
+            repository.rateTVShow(tvId, rating, userId)
+        }
+    }
+
+    fun deleteRating(tvId: Int) {
+        viewModelScope.launch {
+            val userId = authRepository.getCurrentUserId()
+            repository.deleteTVShowRating(tvId, userId)
         }
     }
 

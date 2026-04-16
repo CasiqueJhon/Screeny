@@ -19,8 +19,12 @@ data class MovieDetailUiState(
     val cast: List<CastMember> = emptyList(),
     val videos: List<Video> = emptyList(),
     val similarMovies: List<Movie> = emptyList(),
+    val reviews: List<Review> = emptyList(),
+    val watchProviders: WatchProviders? = null,
     val isFavorite: Boolean = false,
+    val userRating: Double? = null,
     val isLoading: Boolean = false,
+    val isLoadingReviews: Boolean = false,
     val error: ErrorType? = null,
     val isGuest: Boolean = true,
     val showGuestDialog: Boolean = false
@@ -63,6 +67,54 @@ class MovieDetailViewModel @Inject constructor(
             repository.isFavorite(movieId, userId).collect { isFav ->
                 _uiState.update { it.copy(isFavorite = isFav) }
             }
+        }
+        viewModelScope.launch {
+            val userId = authRepository.getCurrentUserId()
+            repository.getUserRating(movieId, userId).collect { rating ->
+                _uiState.update { it.copy(userRating = rating) }
+            }
+        }
+        loadReviews(movieId)
+        loadWatchProviders(movieId)
+    }
+
+    fun loadReviews(movieId: Int) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingReviews = true) }
+            try {
+                val reviews = repository.getMovieReviews(movieId)
+                _uiState.update { it.copy(reviews = reviews.take(3), isLoadingReviews = false) }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoadingReviews = false) }
+            }
+        }
+    }
+
+    fun loadWatchProviders(movieId: Int) {
+        viewModelScope.launch {
+            try {
+                val providers = repository.getMovieWatchProviders(movieId)
+                _uiState.update { it.copy(watchProviders = providers) }
+            } catch (e: Exception) {
+            }
+        }
+    }
+
+    fun rateMovie(movieId: Int, rating: Double) {
+        if (authRepository.isGuest()) {
+            _uiState.update { it.copy(showGuestDialog = true) }
+            return
+        }
+        viewModelScope.launch {
+            val userId = authRepository.getCurrentUserId()
+            repository.rateMovie(movieId, rating, userId)
+        }
+    }
+
+    fun deleteRating(movieId: Int) {
+        viewModelScope.launch {
+            val userId = authRepository.getCurrentUserId()
+            repository.deleteMovieRating(movieId, userId)
         }
     }
 

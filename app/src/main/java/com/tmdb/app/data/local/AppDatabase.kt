@@ -5,11 +5,12 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [FavoriteEntity::class, UserEntity::class, MovieCacheEntity::class], version = 5, exportSchema = false)
+@Database(entities = [FavoriteEntity::class, UserEntity::class, MovieCacheEntity::class, RatingEntity::class], version = 6, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun favoriteDao(): FavoriteDao
     abstract fun userDao(): UserDao
     abstract fun movieCacheDao(): MovieCacheDao
+    abstract fun ratingDao(): RatingDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -50,6 +51,20 @@ abstract class AppDatabase : RoomDatabase() {
                 database.execSQL("INSERT INTO favorites_new (userId, id, title, overview, posterPath, backdropPath, voteAverage, voteCount, releaseDate, type) SELECT 0, id, title, overview, posterPath, backdropPath, voteAverage, voteCount, releaseDate, type FROM favorites")
                 database.execSQL("DROP TABLE favorites")
                 database.execSQL("ALTER TABLE favorites_new RENAME TO favorites")
+            }
+        }
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS ratings (
+                        userId INTEGER NOT NULL,
+                        mediaId INTEGER NOT NULL,
+                        mediaType TEXT NOT NULL,
+                        rating REAL NOT NULL,
+                        timestamp INTEGER NOT NULL,
+                        PRIMARY KEY(userId, mediaId, mediaType)
+                    )
+                """.trimIndent())
             }
         }
     }

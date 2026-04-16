@@ -18,8 +18,105 @@
     <string name="empty_search">Escribe para buscar…</string>
     <string name="empty_no_results">No se encontraron resultados</string>
     <string name="empty_no_favorites">No tienes favoritos aún</string>
+    <string name="empty_no_movies">Lo sentimos, no se han encontrado películas</string>
+    <string name="empty_no_tv_shows">Lo sentimos, no se han encontrado series</string>
+    <string name="empty_no_movies_favorites">No tienes películas favoritas aún</string>
+    <string name="empty_no_tv_shows_favorites">No tienes series favoritas aún</string>
     
     <string name="empty">Vacío</string>
     
     <string name="default_web_client_id">177831821504-9aim80o0av2kn5ma0bu3k26sapjalid7.apps.googleusercontent.com</string>
+    
+    <string name="back">Volver</string>
+    <string name="login">Iniciar Sesión</string>
+    <string name="create_account">Crear Cuenta</string>
+    <string name="sign_out">Cerrar Sesión</string>
+    <string name="cancel">Cancelar</string>
+    <string name="confirm">Confirmar</string>
+    <string name="save">Guardar</string>
+    <string name="yes_sign_out">Sí, cerrar sesión</string>
+    
+    <string name="welcome">Bienvenido</string>
+    <string name="my_profile">Mi Perfil</string>
+    <string name="profile">Perfil</string>
+    <string name="my_favorites">Mis Favoritas</string>
+    <string name="popular_series">Series Populares</string>
+    <string name="search_movies">Buscar Películas</string>
+    <string name="search_tv_shows">Buscar Series</string>
+    <string name="registration_required">Registro Requerido</string>
+    
+    <string name="email">Email</string>
+    <string name="password">Contraseña</string>
+    <string name="current_password">Contraseña Actual</string>
+    <string name="new_password">Nueva Contraseña</string>
+    <string name="confirm_password">Confirmar Contraseña</string>
+    <string name="confirm_new_password">Confirmar Nueva Contraseña</string>
+    <string name="name">Nombre</string>
+    <string name="search_movie_hint">Buscar película…</string>
+    <string name="search_tv_show_hint">Buscar serie…</string>
+    
+    <string name="continue_with_google">Continuar con Google</string>
+    <string name="no_account_register">¿No tienes cuenta? Regístrate</string>
+    <string name="continue_as_guest">Continuar como invitado</string>
+    
+    <string name="synopsis">Sinopsis</string>
+    <string name="cast">Reparto</string>
+    <string name="trailers">Trailers</string>
+    <string name="reviews">Reseñas</string>
+    <string name="similar">Similares</string>
+    <string name="where_to_watch">Dónde ver</string>
+    <string name="release_date">Estreno</string>
+    <string name="status">Estado</string>
+    <string name="votes">votos</string>
+    <string name="seasons">temporadas</string>
+    <string name="episodes">episodios</string>
+    <string name="biography">Biografía</string>
+    <string name="filmography">Filmografía</string>
+    <string name="social_media">Redes Sociales</string>
+    <string name="as_character">como %1$s</string>
+    
+    <string name="movies">Películas</string>
+    <string name="tv_shows">Series</string>
+    <string name="current">Actuales</string>
+    <string name="top_rated">Más Votadas</string>
+    <string name="upcoming">Próximas</string>
+    <string name="on_the_air">En Emisión</string>
+    <string name="trending">🔥 Tendencias</string>
+    <string name="all">Todos</string>
+    <string name="for_you">Para ti</string>
+    
+    <string name="account_info">Información de tu cuenta</string>
+    <string name="change_password">Cambiar Contraseña</string>
+    <string name="update_password">Actualiza tu contraseña</string>
+    <string name="theme">Tema</string>
+    <string name="dark_mode">Modo oscuro</string>
+    <string name="light_mode">Modo claro</string>
+    <string name="notifications">Notificaciones</string>
+    <string name="enabled">Activadas</string>
+    <string name="disabled">Desactivadas</string>
+    <string name="favorite_genres">Géneros Favoritos</string>
+    <string name="selected_genres">géneros seleccionados</string>
+    <string name="select_favorite_genres">Selecciona tus géneros favoritos</string>
+    <string name="sign_out_account">Salir de tu cuenta</string>
+    
+    <string name="favorite">Favorito</string>
+    <string name="login_to_save_favorites">Inicia sesión para guardar favoritos</string>
+    
+    <string name="streaming">Streaming</string>
+    <string name="rent">Alquiler</string>
+    <string name="buy">Compra</string>
+    <string name="available_in_cinemas">Disponible en cines</string>
+    
+    <string name="read_more">Leer más</string>
+    <string name="read_less">Mostrar menos</string>
+    <string name="stars">estrellas</string>
+    
+    <string name="your_vote">Tu voto: %1$d/10</string>
+    <string name="minutes">min</string>
+    
+    <string name="guest_favorites_message">Para guardar tus películas y series favoritas, necesitas crear una cuenta. Es rápido y gratuito.</string>
+    <string name="sign_out_confirmation">¿Estás seguro de que deseas cerrar sesión?</string>
+    
+    <string name="search_movies_placeholder">Escribe para buscar películas…</string>
+    <string name="search_tv_shows_placeholder">Escribe para buscar series…</string>
 </resources>

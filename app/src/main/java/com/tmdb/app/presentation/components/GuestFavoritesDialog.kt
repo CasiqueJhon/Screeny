@@ -7,8 +7,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.tmdb.app.R
 
 @Composable
 fun GuestFavoritesDialog(
@@ -27,15 +30,14 @@ fun GuestFavoritesDialog(
         },
         title = {
             Text(
-                text = "Registro Requerido",
+                text = stringResource(R.string.registration_required),
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center
             )
         },
         text = {
             Text(
-                text = "Para guardar tus películas y series favoritas, necesitas crear una cuenta. " +
-                        "Es rápido y gratuito.",
+                text = stringResource(R.string.guest_favorites_message),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center
             )
@@ -45,7 +47,7 @@ fun GuestFavoritesDialog(
                 onClick = onCreateAccount,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Crear Cuenta")
+                Text(stringResource(R.string.create_account))
             }
         },
         dismissButton = {
@@ -53,9 +55,9 @@ fun GuestFavoritesDialog(
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Cancelar")
+                Text(stringResource(R.string.cancel))
             }
         },
-        modifier = Modifier.padding(16.dp)
+        modifier = Modifier.padding(dimensionResource(R.dimen.spacing_large))
     )
 }
